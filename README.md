@@ -2,8 +2,8 @@
 
 **Platform Engineer · Kubernetes & GPU inference · FinOps**
 
-I design, build and validate cloud infrastructure on AWS and Google Cloud, from VPC and IAM to
-delivery pipelines and GPU inference on Kubernetes, and I put a measured price on it.
+I design and operate Kubernetes platforms for LLM inference on AWS and Google Cloud, from VPC and IAM
+to GitOps delivery and zero-downtime upgrades, and I put a measured price on them.
 Every number on this page links to the evidence behind it.
 
 **How I deliver: AI-native, human in the loop.** I work with an AI coding agent as the implementer
@@ -14,7 +14,7 @@ must pass, the review and merge of every pull request, the cost approval and the
 
 ## How I work remotely
 
-- **Decisions in writing.** 27 architecture decision records in the operator, each stating its evidence; a STRIDE threat model whose counts CI checks.
+- **Decisions in writing.** 29 architecture decision records in the operator, each stating its evidence; a STRIDE threat model whose counts CI checks.
 - **Budget first, bill after.** Every paid GPU session has a cap approved before it starts and is reconciled against the real bill afterwards.
 - **Incidents reviewed in writing.** Three blameless [postmortems](https://github.com/MicheleCampi/llm-inference-platform/blob/main/docs/postmortems/README.md) of real incidents (GPU stockouts in two regions, a billing line nobody estimated, a CI apply that failed halfway), each fix a merged PR; a [platform runbook](https://github.com/MicheleCampi/llm-inference-platform/blob/main/docs/runbook.md) and a [production readiness review](https://github.com/MicheleCampi/llm-inference-platform/blob/main/docs/prr.md) with what is still open.
 - **Reproducible by default.** Protocols are fixed before data is collected, results ship with the command that regenerates them, negative results are published.
@@ -25,10 +25,10 @@ must pass, the review and merge of every pull request, the cost approval and the
 
 | Repository | What it shows |
 |---|---|
-| [eks-llm-inference-platform](https://github.com/MicheleCampi/eks-llm-inference-platform) | EKS with Terraform, Argo CD, Karpenter, Kyverno and External Secrets; `terraform test` in CI with pinned tools. A model served through the operator below; Karpenter under Spot interruption and drift. A [game day](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/gameday-2026-11-20.md) with three injected failures, all within SLO (1 failed request of 455). Its refuted hypothesis became a [blameless postmortem](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/gameday/postmortem-2026-11-20-s3.md), fixes in code, and a [live re-run](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/gameday-rerun-2026-11-21.md) that proved them. The operator was [measured against KServe](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/kind-serving-2026-11-19.md) with the same container. |
+| [eks-llm-inference-platform](https://github.com/MicheleCampi/eks-llm-inference-platform) | EKS 1.37 with Terraform, Argo CD, Karpenter, Kyverno and External Secrets; `terraform test` in CI with pinned tools. **Zero-downtime upgrades, proven live:** the operator's rolling update and an in-place Kubernetes 1.36 → 1.37 upgrade under an SLO probe, 0 of 350 requests failed, p95 unchanged ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a030-2026-12-05.md)). A [game day](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/gameday-2026-11-20.md) with three injected failures, all within SLO (1 failed request of 455); its refuted hypothesis became a [blameless postmortem](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/gameday/postmortem-2026-11-20-s3.md), fixes in code and a [live re-run](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/gameday-rerun-2026-11-21.md) that proved them. Prefix-aware routing with llm-d-router on EKS in two zones: time to first token p50 from 1.43 s to 0.43 s, CPU only ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a025-2026-11-25.md)). The operator is admitted only with SLSA provenance signed by its own release (Kyverno + Sigstore, [7 of 7 cases](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/provenance-2026-11-29.md) on kind). |
 | [aws-ecs-delivery-platform](https://github.com/MicheleCampi/aws-ecs-delivery-platform) | ECS Fargate behind an ALB with Cognito, DEV/QA/PROD image promotion, Terraform apply gated through GitHub OIDC. Measured: the same prod image, by digest, answered [60/60 health checks at 200 on EKS](https://github.com/MicheleCampi/aws-ecs-delivery-platform/blob/main/docs/evidence/A-016-eks-healthz.txt) (output published); cut-over in 158 s with 83/83 and rollback in 174 s with 91/91 (session notes, raw log not retained). [Case study](https://github.com/MicheleCampi/aws-ecs-delivery-platform/blob/main/docs/case-study.md). |
 | [gke-llm-inference-platform](https://github.com/MicheleCampi/gke-llm-inference-platform) | Terraform and Argo CD on GKE: scale-to-zero L4 pool, keyless `terraform plan` on every PR, signed release tags. |
-| [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: placement, preemption, per-team objectives and cost. Ready means warm: one real completion runs before Ready, so the first request on EKS dropped from 17–19 s to 5.8 s. Unit tests and end-to-end jobs on kind in CI. |
+| [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: placement, preemption, per-team objectives and cost. Ready means warm: one real completion runs before Ready, so the first request on EKS dropped from 17–19 s to 5.8 s. Pods leave the Service as soon as their node starts shutting down: 0 of 98 requests lost when a node was shut down live on EKS. Exclusive cores on request cut a good rollout's error-budget burn from 5.6–6.6× to 0.75–1.0× its baseline ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/zero-downtime-operator-v0.19.0-2026-12-03.md), kind). Unit tests and end-to-end jobs on kind in CI. |
 | [inferscope](https://github.com/MicheleCampi/inferscope) | Rust profiler: per-token timing correlated with /proc and NVML; validated on A10, A40 and H100. |
 | [llm-inference-platform](https://github.com/MicheleCampi/llm-inference-platform) | Entry point: how the pieces fit, threat model, status checked in CI. |
 
@@ -36,8 +36,8 @@ must pass, the review and merge of every pull request, the cost approval and the
 
 - **AWS:** ECS Fargate, ALB, Cognito, ECR, IAM, CodeBuild/CodePipeline, CloudWatch, EKS
 - **Google Cloud:** GKE, Workload Identity, billing export
-- **Kubernetes platform:** EKS, GKE, Karpenter, Kyverno, External Secrets, Helm, KEDA
-- **Delivery:** Terraform with `terraform test`, Argo CD, GitHub Actions with OIDC, signed releases
+- **Kubernetes platform:** EKS, GKE, Karpenter, Kyverno, External Secrets, Helm, KEDA, Kueue, llm-d-router (Gateway API Inference Extension)
+- **Delivery:** Terraform with `terraform test`, Argo CD, Argo Rollouts (SLO-based canary rollback), GitHub Actions with OIDC, signed releases, SLSA provenance verified at admission
 - **Reliability:** SLOs with burn-rate alerts, game days, blameless postmortems, runbooks
 - **Observability:** Prometheus, Grafana, multiwindow burn-rate alerts tested with promtool
 - **Code I read, review and own (written with an AI agent):** Rust, Go, Python, HCL, Bash
