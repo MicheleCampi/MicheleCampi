@@ -77,7 +77,7 @@ Nine pull requests merged by the maintainers. **llm-d** ([#2037](https://github.
 
 ## Not yet
 
-On-call for a production service with real users. Closest so far: game days, and the 14-day soak above, whose burn-rate alerts reached my phone; none of its six pages was acknowledged, so I don't count it as on-call. A second soak with on-call shifts on my real hours is drafted.
+On-call for a production service with real users. Closest so far: game days, and the 14-day soak above, whose burn-rate alerts reached my phone; none of its six pages was acknowledged, so I don't count it as on-call. A second soak, with on-call shifts on my real hours, is planned for January.
 
 ## Background
 
